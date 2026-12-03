@@ -93,7 +93,7 @@ body{
 .btn-danger{background:transparent;border:1px solid var(--red);color:var(--red)}
 .btn-block{width:100%}
 .btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
-.fab{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:16px;width:56px;height:56px;border-radius:50%;background:var(--gold);color:#141311;border:none;font-size:28px;font-weight:400;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;z-index:30;line-height:1}
+.fab{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:16px;width:56px;height:56px;border-radius:50%;background:var(--gold);color:#141311;border:none;font-size:28px;font-weight:400;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;z-index:30;line-height:1}
 /* Bottom nav */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1b1916;border-top:1px solid var(--line);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom)}
 .nav-item{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
@@ -148,6 +148,11 @@ body{
 .set-card p{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px}
 .set-card .btn{margin-top:4px}
 .set-card .btn + .btn{margin-right:8px}
+.svc-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.svc-row:last-child{border-bottom:none}
+.svc-row .nm{flex:1;font-size:14px;font-weight:600}
+.svc-row .used{font-size:11px;color:var(--muted)}
+.svc-row .btn{margin-top:0;padding:5px 10px;font-size:12px}
 .ver{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
 @media (min-width:480px){ .stats{grid-template-columns:repeat(4,1fr)} }
 </style>
@@ -167,6 +172,7 @@ body{
   <!-- الرئيسية -->
   <section id="view-home">
     <div id="backup-banner"></div>
+    <button class="btn btn-gold btn-block" id="home-add" style="margin-bottom:14px;font-size:15px">＋ إضافة مريض جديد</button>
     <div class="stats" id="home-stats"></div>
     <div class="section-title">تذكيرات النهارده <span class="count" id="rem-count"></span></div>
     <div id="home-reminders"></div>
@@ -196,6 +202,15 @@ body{
       <input type="file" id="restore-file" accept=".json,application/json" hidden>
     </div>
     <div class="set-card">
+      <h4>الخدمات</h4>
+      <p>دي الخدمات اللي بتظهر في قائمة «الخدمة» في فورم المريض. ضيف خدماتك براحتك، عدّل الاسم، أو احذف. حذف خدمة مسجلة لمرضى مش بيمسحها من سجلهم ولا بيفضّيها.</p>
+      <div id="svc-list"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <input id="svc-new" autocomplete="off" placeholder="اسم خدمة جديدة" style="flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit">
+        <button class="btn btn-gold btn-sm" id="svc-add" style="margin-top:0">إضافة</button>
+      </div>
+    </div>
+    <div class="set-card">
       <h4>إزاي يشتغل التذكير؟</h4>
       <p>التطبيق بيجهّز رسالة واتساب جاهزة لكل مريض قبل القسط بـ 3 أيام، وقبله بيوم، ويوم الاستحقاق، وبعده بـ 3 أيام لو متأخر. إنت بتدوس زرار واتساب وبتبعتها بنفسك من رقمك.</p>
     </div>
@@ -203,7 +218,7 @@ body{
       <h4>معاد القسط</h4>
       <p>الأقساط دايمًا يوم 1 في الشهر: لو التركيب اتعمل من يوم 1 لـ 20، أول قسط يوم 1 في الشهر اللي بعده. لو اتعمل يوم 21 أو أكتر، أول قسط يوم 1 في الشهر اللي بعد اللي بعده.</p>
     </div>
-    <div class="ver">متابعة أقساط كلس دنت · الإصدار 1.0 · يشتغل أوفلاين</div>
+    <div class="ver">متابعة أقساط كلس دنت · الإصدار 1.1 · يشتغل أوفلاين</div>
   </section>
 </main>
 
@@ -224,7 +239,7 @@ body{
   </button>
   <button class="nav-item" data-view="settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
-    النسخ
+    الإعدادات
   </button>
 </nav>
 
@@ -236,11 +251,7 @@ body{
       <div class="field"><label>اسم المريض *</label><input id="f-name" required autocomplete="off" placeholder="مثال: أحمد محمد"></div>
       <div class="field"><label>رقم التليفون (واتساب) *</label><input id="f-phone" required inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx"></div>
       <div class="field"><label>الخدمة</label>
-        <select id="f-service">
-          <option value="تركيبات بورسلين">تركيبات بورسلين</option>
-          <option value="تركيبات زيركونيا">تركيبات زيركونيا</option>
-          <option value="أخرى">أخرى</option>
-        </select>
+        <select id="f-service"></select>
       </div>
       <div class="field-row">
         <div class="field"><label>السعر الإجمالي *</label><input id="f-total" required inputmode="numeric" placeholder="15000"></div>
@@ -251,7 +262,7 @@ body{
         <div class="field"><label>القسط الشهري *</label><input id="f-monthly" required inputmode="numeric" placeholder="2000"></div>
       </div>
       <div class="hint">القسط الشهري بيتحسب تلقائي = (الإجمالي − المقدم) ÷ عدد الشهور، وتقدر تعدّله.</div>
-      <div class="field" style="margin-top:13px"><label>تاريخ التركيب *</label><input id="f-date" type="date" required></div>
+      <div class="field" style="margin-top:13px"><label>تاريخ التركيب *</label><input id="f-date" required inputmode="numeric" autocomplete="off" maxlength="10" placeholder="يوم/شهر/سنة - مثال: 05/12/2026" style="direction:ltr;text-align:right"></div>
       <div class="field"><label>ملاحظات</label><textarea id="f-notes" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
       <button type="submit" class="btn btn-gold btn-block">حفظ</button>
     </form>
@@ -269,7 +280,7 @@ body{
     <div class="modal-head"><span class="modal-title">تسجيل دفعة قسط</span><button class="modal-close" data-close="modal-pay">✕</button></div>
     <div id="pay-info" style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.7"></div>
     <div class="field"><label>المبلغ المدفوع *</label><input id="pay-amount" inputmode="numeric"></div>
-    <div class="field"><label>تاريخ الدفع *</label><input id="pay-date" type="date"></div>
+    <div class="field"><label>تاريخ الدفع *</label><input id="pay-date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="يوم/شهر/سنة - مثال: 05/12/2026" style="direction:ltr;text-align:right"></div>
     <button class="btn btn-gold btn-block" id="pay-save">تأكيد الدفع</button>
   </div>
 </div>
@@ -285,6 +296,18 @@ try { patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || []; } 
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); }
 function getMeta(){ try { return JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; } catch(e){ return {}; } }
 function setMeta(m){ localStorage.setItem(META_KEY, JSON.stringify(m)); }
+const SERVICES_KEY = 'CD_SERVICES_V1';
+let services = null;
+try { services = JSON.parse(localStorage.getItem(SERVICES_KEY)||'null'); } catch(e) { services = null; }
+if (!Array.isArray(services) || !services.length) services = ['تركيبات بورسلين','تركيبات زيركونيا','أخرى'];
+function saveServices(){ localStorage.setItem(SERVICES_KEY, JSON.stringify(services)); }
+function fillServiceOptions(current){
+  const sel = $('f-service'); sel.innerHTML = '';
+  const list = services.slice();
+  if (current && !list.includes(current)) list.push(current);
+  if (!list.length) list.push('أخرى');
+  list.forEach(x=>{ const o=document.createElement('option'); o.value=x; o.textContent=x; sel.appendChild(o); });
+}
 
 /* ================= أدوات عامة ================= */
 const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -292,8 +315,11 @@ function todayMid(){ const n=new Date(); return new Date(n.getFullYear(),n.getMo
 function parseD(s){ const d=new Date(s+'T00:00:00'); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
 function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtMoney(n){ n=Number(n)||0; return n.toLocaleString('en-US'); }
-function fmtDate(d){ return d.getDate()+' '+AR_MONTHS[d.getMonth()]+' '+d.getFullYear(); }
-function fmtDateShort(d){ return d.getDate()+' '+AR_MONTHS[d.getMonth()]; }
+function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); }
+function fmtDateShort(d){ return fmtDate(d); }
+function isoToDisplay(iso){ if(!iso) return ''; const p=String(iso).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : String(iso); }
+function displayToIso(v){ const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(!m) return null; const d=+m[1], mo=+m[2], y=+m[3]; if(mo<1||mo>12||d<1||d>31) return null; const dt=new Date(y,mo-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null; return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function autoSlash(el){ el.addEventListener('input',()=>{ let v=el.value.replace(/[^0-9]/g,'').slice(0,8); if(v.length>4) v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4); else if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }); }
 function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
 function diffDays(a,b){ return Math.round((b-a)/86400000); } // كام يوم من a لـ b
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -344,14 +370,14 @@ const STATUS_CLASS = { paid:'green', due:'amber', late:'red', complete:'grey' };
 function waMessage(p, kind){
   const c = computed(p);
   const due = c.nextDue || dueDateFor(p, Math.max(0, c.paidCount-1));
-  const month = AR_MONTHS[due.getMonth()];
+  const dueStr = fmtDate(due);
   const amt = fmtMoney(p.monthly);
   const name = String(p.name||'').trim().split(/\s+/).slice(0,2).join(' ');
   const msgs = {
-    before3: 'أهلًا يا فندم '+name+'، معاك عيادة كلس دنت. تذكير ودي: قسط التركيبات بيستحق يوم 1 '+month+' ('+amt+' جنيه). ربنا يتمم على خير، ولو عند حضرتك أي استفسار إحنا في الخدمة.',
-    before1: 'أهلًا يا فندم '+name+'، من عيادة كلس دنت. فاكرين حضرتك إن قسط التركيبات معاده بكره 1 '+month+' ('+amt+' جنيه). متشكرين لحضرتك.',
-    dueDay:  'أهلًا يا فندم '+name+'، من عيادة كلس دنت. النهارده 1 '+month+' معاد قسط التركيبات ('+amt+' جنيه). نستنا حضرتك، ولو القسط اتدفع بالفعل يبقى متشكرين وياريت تبعتلنا الإيصال.',
-    late3:   'أهلًا يا فندم '+name+'، من عيادة كلس دنت. قسط التركيبات اللي كان معاده 1 '+month+' ('+amt+' جنيه) لسه ما اتسجلش عندنا. لو حضرتك دفعت ابعتلنا الإيصال، ولو محتاج أي ترتيب كلمنا وإحنا تحت أمرك.'
+    before3: 'أهلًا يا فندم '+name+'، معاك عيادة كلس دنت. تذكير ودي: قسط التركيبات بيستحق يوم '+dueStr+' ('+amt+' جنيه). ربنا يتمم على خير، ولو عند حضرتك أي استفسار إحنا في الخدمة.',
+    before1: 'أهلًا يا فندم '+name+'، من عيادة كلس دنت. فاكرين حضرتك إن قسط التركيبات معاده بكره '+dueStr+' ('+amt+' جنيه). متشكرين لحضرتك.',
+    dueDay:  'أهلًا يا فندم '+name+'، من عيادة كلس دنت. النهارده '+dueStr+' معاد قسط التركيبات ('+amt+' جنيه). نستنا حضرتك، ولو القسط اتدفع بالفعل يبقى متشكرين وياريت تبعتلنا الإيصال.',
+    late3:   'أهلًا يا فندم '+name+'، من عيادة كلس دنت. قسط التركيبات اللي كان معاده '+dueStr+' ('+amt+' جنيه) لسه ما اتسجلش عندنا. لو حضرتك دفعت ابعتلنا الإيصال، ولو محتاج أي ترتيب كلمنا وإحنا تحت أمرك.'
   };
   return msgs[kind] || msgs.dueDay;
 }
@@ -418,7 +444,7 @@ function remCardHtml(r){
 }
 function patientRowHtml(p){
   const c = computed(p); const st = statusOf(p);
-  const sub = c.complete ? 'خلّص كل الأقساط' : (st==='paid' ? 'القسط الجاي 1 '+AR_MONTHS[c.nextDue.getMonth()] : 'كان معاده '+fmtDateShort(c.nextDue));
+  const sub = c.complete ? 'خلّص كل الأقساط' : (st==='paid' ? 'القسط الجاي '+fmtDateShort(c.nextDue) : 'كان معاده '+fmtDateShort(c.nextDue));
   return '<button class="pcard" data-open="'+p.id+'"><span class="pavatar">'+esc(String(p.name||'؟').trim().charAt(0))+'</span>'+
     '<span class="pmain"><span class="pname">'+esc(p.name)+'</span><span class="pmeta" style="display:block">'+esc(p.service)+' · متبقي '+fmtMoney(c.remaining)+' جنيه</span></span>'+
     '<span class="pend"><span class="pamount">'+fmtMoney(p.monthly)+' ج/شهر</span><br><span class="chip '+STATUS_CLASS[st]+'">'+STATUS_TXT[st]+'</span><span class="pmeta" style="display:block;margin-top:4px">'+sub+'</span></span></button>';
@@ -468,7 +494,50 @@ function renderBackupBanner(){
 function renderSettings(){
   const last = getMeta().lastBackup;
   $('last-backup-line').textContent = last ? 'آخر نسخة: '+fmtDate(parseD(last.slice(0,10))) : 'لسه مفيش نسخة احتياطية.';
+  renderServices();
 }
+function renderServices(){
+  const box = $('svc-list'); if (!box) return;
+  box.innerHTML = services.map((x,i)=>{
+    const used = patients.filter(p=>p.service===x).length;
+    return '<div class="svc-row"><span class="nm">'+esc(x)+'</span>'+
+      (used ? '<span class="used">'+used+' مريض</span>' : '')+
+      '<button class="btn btn-ghost btn-sm" data-svc-ren="'+i+'">تعديل</button>'+
+      '<button class="btn btn-ghost btn-sm" data-svc-del="'+i+'">حذف</button></div>';
+  }).join('');
+}
+$('svc-add').addEventListener('click',()=>{
+  const v = $('svc-new').value.trim();
+  if (!v){ toast('اكتب اسم الخدمة'); return; }
+  if (services.includes(v)){ toast('الخدمة دي موجودة بالفعل'); return; }
+  services.push(v); saveServices(); $('svc-new').value=''; renderServices(); toast('اتضافت الخدمة');
+});
+$('svc-new').addEventListener('keydown',e=>{ if (e.key==='Enter'){ e.preventDefault(); $('svc-add').click(); } });
+$('svc-list').addEventListener('click',e=>{
+  const ren = e.target.closest('[data-svc-ren]'), del = e.target.closest('[data-svc-del]');
+  if (ren){
+    const i = +ren.dataset.svcRen, old = services[i];
+    const used = patients.filter(p=>p.service===old).length;
+    const nv = prompt('الاسم الجديد للخدمة:', old);
+    if (nv===null) return;
+    const v = nv.trim();
+    if (!v || v===old) return;
+    if (services.includes(v)){ toast('في خدمة بالاسم ده بالفعل'); return; }
+    services[i] = v;
+    if (used>0 && confirm('فيه '+used+' مريض مسجلين بـ«'+old+'». تحب يتغير اسم الخدمة عندهم كمان لـ«'+v+'»؟')){
+      patients.forEach(p=>{ if (p.service===old) p.service = v; }); save();
+    }
+    saveServices(); renderAll(); toast('تم تعديل اسم الخدمة');
+    return;
+  }
+  if (del){
+    const i = +del.dataset.svcDel, old = services[i];
+    const used = patients.filter(p=>p.service===old).length;
+    const warn = used>0 ? 'فيه '+used+' مريض لسه مسجلين بـ«'+old+'». حذفها من القايمة مش بيمسحها من سجلهم ولا بيفضّيها.\n' : '';
+    if (!confirm(warn+'متأكد إنك عايز تحذف «'+old+'» من قائمة الخدمات؟')) return;
+    services.splice(i,1); saveServices(); renderServices(); toast('اتحذفت الخدمة من القايمة');
+  }
+});
 function renderAll(){ renderHome(); renderPatients(); renderLate(); renderSettings(); }
 </script>
 <script>
@@ -478,7 +547,7 @@ function switchView(v){
   activeView = v;
   ['home','patients','late','settings'].forEach(x=>{ $('view-'+x).hidden = x!==v; });
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
-  $('fab-add').hidden = v!=='patients';
+  $('fab-add').hidden = !(v==='patients'||v==='home');
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
@@ -503,10 +572,11 @@ function openForm(p){
   monthlyTouched = !!p;
   $('form-title').textContent = p ? 'تعديل بيانات المريض' : 'إضافة مريض';
   $('f-name').value = p?p.name:''; $('f-phone').value = p?p.phone:'';
-  $('f-service').value = p?p.service:'تركيبات بورسلين';
+  fillServiceOptions(p?p.service:null);
+  $('f-service').value = p?p.service:(services[0]||'أخرى');
   $('f-total').value = p?p.total:''; $('f-down').value = p?p.down:'';
   $('f-months').value = p?p.months:''; $('f-monthly').value = p?p.monthly:'';
-  $('f-date').value = p?p.treatmentDate:isoDate(todayMid());
+  $('f-date').value = isoToDisplay(p?p.treatmentDate:isoDate(todayMid()));
   $('f-notes').value = p?(p.notes||''):'';
   openModal('modal-form');
 }
@@ -518,6 +588,7 @@ function recalcMonthly(){
 ['f-total','f-down','f-months'].forEach(id=>$(id).addEventListener('input',recalcMonthly));
 $('f-monthly').addEventListener('input',()=>{ monthlyTouched = true; });
 $('fab-add').addEventListener('click',()=>openForm(null));
+$('home-add').addEventListener('click',()=>openForm(null));
 $('patient-form').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('f-name').value.trim(), phone=$('f-phone').value.trim();
@@ -527,8 +598,9 @@ $('patient-form').addEventListener('submit',e=>{
   if (!(total>0)){ toast('اكتب السعر الإجمالي'); return; }
   if (!(months>=1)){ toast('اكتب عدد الشهور'); return; }
   if (!(monthly>0)){ toast('اكتب القسط الشهري'); return; }
-  if (!$('f-date').value){ toast('اختار تاريخ التركيب'); return; }
-  const data = { name, phone, service:$('f-service').value, total, down:num($('f-down').value), months, monthly, treatmentDate:$('f-date').value, notes:$('f-notes').value.trim() };
+  const treatIso = displayToIso($('f-date').value);
+  if (!treatIso){ toast('اكتب تاريخ التركيب بالشكل يوم/شهر/سنة - مثال: 05/12/2026'); return; }
+  const data = { name, phone, service:$('f-service').value, total, down:num($('f-down').value), months, monthly, treatmentDate:treatIso, notes:$('f-notes').value.trim() };
   if (editingId){
     const p = patients.find(x=>x.id===editingId);
     if (p){ Object.assign(p, data); toast('تم حفظ التعديلات'); }
@@ -593,15 +665,16 @@ function openPay(id){
   const c = computed(p);
   $('pay-info').innerHTML = 'المريض: <b style="color:var(--text)">'+esc(p.name)+'</b> · قسط رقم '+(c.paidCount+1)+' (معاده '+fmtDateShort(c.nextDue)+')<br>المتبقي بعد الدفعة دي: <b style="color:var(--gold)">'+fmtMoney(Math.max(0,c.remaining-num(p.monthly)))+' جنيه</b>';
   $('pay-amount').value = num(p.monthly);
-  $('pay-date').value = isoDate(todayMid());
+  $('pay-date').value = isoToDisplay(isoDate(todayMid()));
   openModal('modal-pay');
 }
 $('pay-save').addEventListener('click',()=>{
   const p = patients.find(x=>x.id===payId); if (!p) return;
   const amount = num($('pay-amount').value);
   if (!(amount>0)){ toast('اكتب المبلغ'); return; }
-  if (!$('pay-date').value){ toast('اختار التاريخ'); return; }
-  p.payments.push({ amount, date:$('pay-date').value });
+  const payIso = displayToIso($('pay-date').value);
+  if (!payIso){ toast('اكتب تاريخ الدفع بالشكل يوم/شهر/سنة - مثال: 05/12/2026'); return; }
+  p.payments.push({ amount, date:payIso });
   save(); closeModal('modal-pay');
   const c = computed(p);
   toast(c.complete ? 'تمام، المريض خلّص كل الأقساط 🎉' : 'تم تسجيل الدفعة');
@@ -611,7 +684,7 @@ $('pay-save').addEventListener('click',()=>{
 
 /* ================= النسخ الاحتياطي ================= */
 function doBackup(auto){
-  const payload = { app:'cd-installments', version:1, exportedAt:new Date().toISOString(), patients };
+  const payload = { app:'cd-installments', version:2, exportedAt:new Date().toISOString(), patients, services };
   const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -639,6 +712,7 @@ $('restore-file').addEventListener('change',e=>{
       if (!data || !Array.isArray(data.patients)) throw 0;
       data.patients.forEach(p=>{ if (!p.id) p.id='p'+Date.now()+Math.floor(Math.random()*999); if (!Array.isArray(p.payments)) p.payments=[]; });
       if (!confirm('هيتم استبدال كل البيانات الحالية بالنسخة دي ('+data.patients.length+' مريض). متأكد؟')) return;
+      if (Array.isArray(data.services) && data.services.length){ services = data.services; saveServices(); }
       patients = data.patients; save(); renderAll();
       toast('تم استرجاع النسخة بنجاح');
     } catch(err){ toast('الملف ده مش نسخة صحيحة'); }
@@ -655,6 +729,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= تشغيل ================= */
+['f-date','pay-date'].forEach(id=>autoSlash($(id)));
 renderAll();
 window.addEventListener('pointerdown', function once(){ window.removeEventListener('pointerdown', once); tryAutoBackup(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
