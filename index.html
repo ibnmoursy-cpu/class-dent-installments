@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>متابعة أقساط كلس دنت</title>
+<meta name="description" content="تطبيق متابعة أقساط التركيبات - عيادة كلس دنت">
+<meta name="theme-color" content="#141311">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أقساط كلس دنت">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#141311; --card:#211e1a; --card2:#2a2620; --line:#3a342a;
+  --gold:#D4AF37; --gold-soft:#f0dc9a; --gold-dim:rgba(212,175,55,.14);
+  --text:#f5f2ea; --muted:#a89f8d;
+  --green:#34d399; --green-bg:rgba(52,211,153,.13);
+  --amber:#fbbf24; --amber-bg:rgba(251,191,36,.13);
+  --red:#f87171; --red-bg:rgba(248,113,113,.13);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent; overflow-x:hidden;
+}
+.shell{max-width:560px;margin-inline:auto;padding:0 14px}
+/* Header */
+.app-header{
+  background:linear-gradient(180deg,#1b1916,#141311);
+  border-bottom:1px solid var(--line);
+  padding:14px 0 12px; position:sticky;top:0;z-index:20;
+}
+.app-header .shell{display:flex;align-items:center;gap:10px}
+.app-header img{height:38px;width:auto;border-radius:8px}
+.app-header .titles{line-height:1.2}
+.app-header .t1{font-size:15px;font-weight:800;color:var(--gold)}
+.app-header .t2{font-size:11px;color:var(--muted)}
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat .num{font-size:22px;font-weight:800;margin-top:2px}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.stat.gold .num{color:var(--gold)}
+.stat.red .num{color:var(--red)}
+.stat.green .num{color:var(--green)}
+.stat.amber .num{color:var(--amber)}
+/* Sections */
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;font-size:14px;font-weight:800;color:var(--gold-soft)}
+.section-title .count{font-size:11px;color:var(--muted);font-weight:400}
+/* Banner */
+.banner{display:flex;align-items:center;gap:10px;background:var(--gold-dim);border:1px solid var(--gold);border-radius:var(--radius);padding:11px 13px;margin-top:14px;font-size:13px}
+.banner .txt{flex:1;line-height:1.5}
+.banner b{color:var(--gold)}
+/* Cards / patient rows */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;display:flex;gap:12px;align-items:center;width:100%;text-align:right;color:var(--text);font-family:inherit;font-size:inherit;cursor:pointer}
+.pcard:active{background:var(--card2)}
+.pavatar{width:44px;height:44px;border-radius:50%;background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0}
+.pmain{flex:1;min-width:0}
+.pname{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{font-size:12px;color:var(--muted);margin-top:3px}
+.pend{text-align:left;flex-shrink:0}
+.pamount{font-weight:800;font-size:14px;color:var(--gold-soft)}
+.chip{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:5px}
+.chip.green{background:var(--green-bg);color:var(--green)}
+.chip.amber{background:var(--amber-bg);color:var(--amber)}
+.chip.red{background:var(--red-bg);color:var(--red)}
+.chip.grey{background:rgba(168,159,141,.15);color:var(--muted)}
+/* Search & pills */
+.search-row{margin-top:14px}
+.search-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.search-input:focus{border-color:var(--gold)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.pill.on{background:var(--gold);border-color:var(--gold);color:#141311}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn-gold{background:var(--gold);color:#141311}
+.btn-gold:active{background:#bfa030}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn-wa{background:#1faa55;color:#fff}
+.btn-wa:active{background:#178a44}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.fab{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:16px;width:56px;height:56px;border-radius:50%;background:var(--gold);color:#141311;border:none;font-size:28px;font-weight:400;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;z-index:30;line-height:1}
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1b1916;border-top:1px solid var(--line);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav-item svg{width:22px;height:22px}
+.nav-item.on{color:var(--gold)}
+.nav-badge{background:var(--red);color:#fff;font-size:10px;border-radius:999px;padding:1px 6px;margin-right:4px}
+/* Empty */
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px;line-height:1.8}
+.empty .big{font-size:40px;margin-bottom:8px}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#1e1b17;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:16px;font-weight:800;color:var(--gold)}
+.modal-close{background:var(--card2);border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+/* Detail */
+.detail-hero{text-align:center;padding:6px 0 14px}
+.detail-hero .pavatar{width:64px;height:64px;font-size:26px;margin:0 auto 10px}
+.detail-hero h3{font-size:18px}
+.detail-hero .svc{font-size:13px;color:var(--muted);margin-top:3px}
+.kv{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:800}
+.progress{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.progress i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.pay-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}
+.pay-row .n{color:var(--muted)}
+.pay-row .amt{font-weight:800;color:var(--green)}
+.pay-row .dt{color:var(--muted);font-size:12px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+/* Reminders */
+.rem-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+.rem-card + .rem-card{margin-top:10px}
+.rem-top{display:flex;align-items:center;gap:10px}
+.rem-tag{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+.rem-msg{font-size:12px;color:var(--muted);background:var(--card2);border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.7}
+.rem-actions{display:flex;gap:8px;margin-top:10px}
+.rem-actions .btn{flex:1}
+/* Toast */
+.toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);background:#2e2a22;border:1px solid var(--gold);color:var(--text);padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
+/* Settings */
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.set-card h4{font-size:14px;color:var(--gold-soft);margin-bottom:6px}
+.set-card p{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.set-card .btn{margin-top:4px}
+.set-card .btn + .btn{margin-right:8px}
+.ver{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media (min-width:480px){ .stats{grid-template-columns:repeat(4,1fr)} }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="shell">
+    <img src="logo.jpg" alt="Class Dent">
+    <div class="titles">
+      <div class="t1">متابعة أقساط التركيبات</div>
+      <div class="t2">كلس دنت · We Care for Your Smile</div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- الرئيسية -->
+  <section id="view-home">
+    <div id="backup-banner"></div>
+    <div class="stats" id="home-stats"></div>
+    <div class="section-title">تذكيرات النهارده <span class="count" id="rem-count"></span></div>
+    <div id="home-reminders"></div>
+  </section>
+
+  <!-- المرضى -->
+  <section id="view-patients" hidden>
+    <div class="search-row"><input class="search-input" id="search" type="search" placeholder="ابحث بالاسم أو رقم التليفون..." inputmode="search"></div>
+    <div class="pills" id="pills"></div>
+    <div class="plist" id="patient-list"></div>
+  </section>
+
+  <!-- المتأخرين -->
+  <section id="view-late" hidden>
+    <div class="section-title">المتأخرين عن السداد <span class="count" id="late-count"></span></div>
+    <div id="late-list"></div>
+  </section>
+
+  <!-- النسخ والإعدادات -->
+  <section id="view-settings" hidden>
+    <div class="set-card">
+      <h4>النسخ الاحتياطي</h4>
+      <p>بياناتك محفوظة على الموبايل ده بس. النسخة الاحتياطية ملف بينزل في «التنزيلات»، خده على واتساب أو درايف عشان لو الموبايل ضاع أو اتفرمت ترجّع كل حاجة. التطبيق بينزّل نسخة لوحده مرة في اليوم أول ما تفتحه، ويفضل كمان تدوس «نسخ احتياطي الآن» بعد ما تضيف أو تعدّل.</p>
+      <p id="last-backup-line"></p>
+      <button class="btn btn-gold" id="btn-backup">نسخ احتياطي الآن</button>
+      <button class="btn btn-ghost" id="btn-restore">استرجاع نسخة</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+    </div>
+    <div class="set-card">
+      <h4>إزاي يشتغل التذكير؟</h4>
+      <p>التطبيق بيجهّز رسالة واتساب جاهزة لكل مريض قبل القسط بـ 3 أيام، وقبله بيوم، ويوم الاستحقاق، وبعده بـ 3 أيام لو متأخر. إنت بتدوس زرار واتساب وبتبعتها بنفسك من رقمك.</p>
+    </div>
+    <div class="set-card">
+      <h4>معاد القسط</h4>
+      <p>الأقساط دايمًا يوم 1 في الشهر: لو التركيب اتعمل من يوم 1 لـ 20، أول قسط يوم 1 في الشهر اللي بعده. لو اتعمل يوم 21 أو أكتر، أول قسط يوم 1 في الشهر اللي بعد اللي بعده.</p>
+    </div>
+    <div class="ver">متابعة أقساط كلس دنت · الإصدار 1.0 · يشتغل أوفلاين</div>
+  </section>
+</main>
+
+<button class="fab" id="fab-add" title="إضافة مريض" hidden>+</button>
+
+<nav class="bottom-nav">
+  <button class="nav-item on" data-view="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>
+    الرئيسية
+  </button>
+  <button class="nav-item" data-view="patients">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.6c2.6.3 4.6 2 5.3 5.4"/></svg>
+    المرضى
+  </button>
+  <button class="nav-item" data-view="late">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+    المتأخرين <span class="nav-badge" id="late-badge" hidden></span>
+  </button>
+  <button class="nav-item" data-view="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+    النسخ
+  </button>
+</nav>
+
+<!-- مودال إضافة/تعديل مريض -->
+<div class="modal-overlay" id="modal-form" hidden>
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title" id="form-title">إضافة مريض</span><button class="modal-close" data-close="modal-form">✕</button></div>
+    <form id="patient-form" novalidate>
+      <div class="field"><label>اسم المريض *</label><input id="f-name" required autocomplete="off" placeholder="مثال: أحمد محمد"></div>
+      <div class="field"><label>رقم التليفون (واتساب) *</label><input id="f-phone" required inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label>الخدمة</label>
+        <select id="f-service">
+          <option value="تركيبات بورسلين">تركيبات بورسلين</option>
+          <option value="تركيبات زيركونيا">تركيبات زيركونيا</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>السعر الإجمالي *</label><input id="f-total" required inputmode="numeric" placeholder="15000"></div>
+        <div class="field"><label>المقدم</label><input id="f-down" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>عدد الشهور *</label><input id="f-months" required inputmode="numeric" placeholder="6"></div>
+        <div class="field"><label>القسط الشهري *</label><input id="f-monthly" required inputmode="numeric" placeholder="2000"></div>
+      </div>
+      <div class="hint">القسط الشهري بيتحسب تلقائي = (الإجمالي − المقدم) ÷ عدد الشهور، وتقدر تعدّله.</div>
+      <div class="field" style="margin-top:13px"><label>تاريخ التركيب *</label><input id="f-date" type="date" required></div>
+      <div class="field"><label>ملاحظات</label><textarea id="f-notes" rows="2" placeholder="أي تفاصيل إضافية..."></textarea></div>
+      <button type="submit" class="btn btn-gold btn-block">حفظ</button>
+    </form>
+  </div>
+</div>
+
+<!-- مودال تفاصيل المريض -->
+<div class="modal-overlay" id="modal-detail" hidden>
+  <div class="modal" id="detail-content"></div>
+</div>
+
+<!-- مودال تسجيل دفعة -->
+<div class="modal-overlay" id="modal-pay" hidden>
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">تسجيل دفعة قسط</span><button class="modal-close" data-close="modal-pay">✕</button></div>
+    <div id="pay-info" style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.7"></div>
+    <div class="field"><label>المبلغ المدفوع *</label><input id="pay-amount" inputmode="numeric"></div>
+    <div class="field"><label>تاريخ الدفع *</label><input id="pay-date" type="date"></div>
+    <button class="btn btn-gold btn-block" id="pay-save">تأكيد الدفع</button>
+  </div>
+</div>
+
+<div id="toast-holder"></div>
+<script>
+'use strict';
+/* ================= التخزين ================= */
+const STORAGE_KEY = 'CD_INSTALLMENTS_V1';
+const META_KEY = 'CD_INSTALLMENTS_META';
+let patients = [];
+try { patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || []; } catch(e) { patients = []; }
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); }
+function getMeta(){ try { return JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; } catch(e){ return {}; } }
+function setMeta(m){ localStorage.setItem(META_KEY, JSON.stringify(m)); }
+
+/* ================= أدوات عامة ================= */
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function todayMid(){ const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function parseD(s){ const d=new Date(s+'T00:00:00'); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtMoney(n){ n=Number(n)||0; return n.toLocaleString('en-US'); }
+function fmtDate(d){ return d.getDate()+' '+AR_MONTHS[d.getMonth()]+' '+d.getFullYear(); }
+function fmtDateShort(d){ return d.getDate()+' '+AR_MONTHS[d.getMonth()]; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function diffDays(a,b){ return Math.round((b-a)/86400000); } // كام يوم من a لـ b
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normPhone(p){
+  let d = String(p||'').replace(/\D/g,'');
+  if (d.startsWith('0020')) d = d.slice(2);
+  if (d.startsWith('0') && d.length===11) d = '2'+d;          // 01xxxxxxxxx → 201xxxxxxxxx
+  else if (d.length===10 && d.startsWith('1')) d = '20'+d;     // 1xxxxxxxxx  → 201xxxxxxxxx
+  return d;
+}
+function num(v){ const n = Number(String(v==null?'':v).replace(/[٠-٩]/g, ch=>'٠١٢٣٤٥٦٧٨٩'.indexOf(ch)).replace(/[^\d.]/g,'')); return isNaN(n)?0:n; }
+
+/* ================= قاعدة الاستحقاق (مكان واحد للتعديل) =================
+ * القسط الأول: تركيب من يوم 1 لـ 20 → يوم 1 من الشهر التالي.
+ *              تركيب يوم 21 أو بعده → يوم 1 من الشهر اللي بعد التالي (بيتخطى أقرب يوم 1).
+ * كل قسط بعد كده يوم 1 من الشهر اللي بعده. */
+function firstDueDate(treatmentDate){
+  const skip = treatmentDate.getDate() >= 21 ? 2 : 1;
+  return new Date(treatmentDate.getFullYear(), treatmentDate.getMonth() + skip, 1);
+}
+function dueDateFor(p, idx){ // idx رقم القسط (0 = الأول)
+  const f = firstDueDate(parseD(p.treatmentDate));
+  return new Date(f.getFullYear(), f.getMonth() + idx, 1);
+}
+
+/* ================= حسابات المريض ================= */
+function computed(p){
+  const paidCount = p.payments.length;
+  const paidSum = p.payments.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const remaining = Math.max(0, num(p.total) - num(p.down) - paidSum);
+  const complete = paidCount >= num(p.months) || remaining <= 0;
+  const nextDue = complete ? null : dueDateFor(p, paidCount);
+  return { paidCount, paidSum, remaining, complete, nextDue, remainingMonths: Math.max(0, num(p.months)-paidCount) };
+}
+/* الحالة: مدفوع (مفيش قسط مستحق دلوقتي) / لم يدفع (القسط مستحق ولسه في سماح 3 أيام) / متأخر */
+function statusOf(p){
+  const c = computed(p);
+  if (c.complete) return 'complete';
+  const t = todayMid();
+  if (t > addDays(c.nextDue, 3)) return 'late';
+  if (t >= c.nextDue) return 'due';
+  return 'paid';
+}
+const STATUS_TXT = { paid:'مدفوع', due:'لم يدفع', late:'متأخر', complete:'مكتمل' };
+const STATUS_CLASS = { paid:'green', due:'amber', late:'red', complete:'grey' };
+
+/* ================= رسايل واتساب ================= */
+function waMessage(p, kind){
+  const c = computed(p);
+  const due = c.nextDue || dueDateFor(p, Math.max(0, c.paidCount-1));
+  const month = AR_MONTHS[due.getMonth()];
+  const amt = fmtMoney(p.monthly);
+  const name = String(p.name||'').trim().split(/\s+/).slice(0,2).join(' ');
+  const msgs = {
+    before3: 'أهلًا يا فندم '+name+'، معاك عيادة كلس دنت. تذكير ودي: قسط التركيبات بيستحق يوم 1 '+month+' ('+amt+' جنيه). ربنا يتمم على خير، ولو عند حضرتك أي استفسار إحنا في الخدمة.',
+    before1: 'أهلًا يا فندم '+name+'، من عيادة كلس دنت. فاكرين حضرتك إن قسط التركيبات معاده بكره 1 '+month+' ('+amt+' جنيه). متشكرين لحضرتك.',
+    dueDay:  'أهلًا يا فندم '+name+'، من عيادة كلس دنت. النهارده 1 '+month+' معاد قسط التركيبات ('+amt+' جنيه). نستنا حضرتك، ولو القسط اتدفع بالفعل يبقى متشكرين وياريت تبعتلنا الإيصال.',
+    late3:   'أهلًا يا فندم '+name+'، من عيادة كلس دنت. قسط التركيبات اللي كان معاده 1 '+month+' ('+amt+' جنيه) لسه ما اتسجلش عندنا. لو حضرتك دفعت ابعتلنا الإيصال، ولو محتاج أي ترتيب كلمنا وإحنا تحت أمرك.'
+  };
+  return msgs[kind] || msgs.dueDay;
+}
+function waLink(p, kind){ return 'https://wa.me/'+normPhone(p.phone)+'?text='+encodeURIComponent(waMessage(p, kind)); }
+/* نوع الرسالة المناسب لحالة المريض دلوقتي */
+function currentMsgKind(p){
+  const c = computed(p); if (c.complete) return null;
+  const d = diffDays(todayMid(), c.nextDue); // موجب = فاضل، سالب = فات
+  if (d > 1) return 'before3';
+  if (d === 1) return 'before1';
+  if (d === 0) return 'dueDay';
+  return 'late3';
+}
+/* تذكيرات النهارده بالظبط: قبل 3 أيام / قبل يوم / يوم الاستحقاق / بعد 3 أيام */
+function todayReminders(){
+  const t = todayMid(); const out = [];
+  patients.forEach(p=>{
+    const c = computed(p); if (c.complete) return;
+    const d = diffDays(t, c.nextDue);
+    let kind = null, label = '';
+    if (d===3){ kind='before3'; label='فاضل 3 أيام'; }
+    else if (d===1){ kind='before1'; label='فاضل يوم'; }
+    else if (d===0){ kind='dueDay'; label='النهارده معاد القسط'; }
+    else if (d===-3){ kind='late3'; label='متأخر 3 أيام'; }
+    if (kind) out.push({p, kind, label, due:c.nextDue});
+  });
+  const order = {dueDay:0, late3:1, before1:2, before3:3};
+  out.sort((a,b)=> order[a.kind]-order[b.kind]);
+  return out;
+}
+const TAG_CLASS = { before3:'grey', before1:'amber', dueDay:'amber', late3:'red' };
+
+/* ================= العرض ================= */
+const $ = id => document.getElementById(id);
+let activeView = 'home', activeFilter = 'all', searchTerm = '';
+
+function statCard(cls, lbl, num, sub){
+  return '<div class="stat '+cls+'"><div class="lbl">'+lbl+'</div><div class="num">'+num+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
+}
+function renderHome(){
+  const active = patients.filter(p=>!computed(p).complete);
+  const dueP = active.filter(p=>statusOf(p)==='due');
+  const lateP = active.filter(p=>statusOf(p)==='late');
+  const dueSum = dueP.reduce((s,p)=>s+num(p.monthly),0) + lateP.reduce((s,p)=>s+num(p.monthly),0);
+  const lateSum = lateP.reduce((s,p)=>s+num(p.monthly),0);
+  const remSum = active.reduce((s,p)=>s+computed(p).remaining,0);
+  $('home-stats').innerHTML =
+    statCard('gold','عدد المرضى', active.length, patients.length-active.length+' مكتمل') +
+    statCard('amber','مستحق التحصيل', fmtMoney(dueSum), (dueP.length+lateP.length)+' قسط') +
+    statCard('red','المتأخر', fmtMoney(lateSum), lateP.length+' مريض') +
+    statCard('green','إجمالي المتبقي', fmtMoney(remSum), 'على كل المرضى');
+  renderBackupBanner();
+  const rems = todayReminders();
+  $('rem-count').textContent = rems.length ? rems.length+' تذكير' : '';
+  $('home-reminders').innerHTML = rems.length ? rems.map(remCardHtml).join('') :
+    '<div class="empty"><div class="big">✅</div>مفيش تذكيرات النهارده.<br>التذكير بيظهر قبل القسط بـ 3 أيام وقبله بيوم ويوم الاستحقاق وبعده بـ 3 أيام.</div>';
+}
+function remCardHtml(r){
+  return '<div class="rem-card"><div class="rem-top"><span class="rem-tag '+TAG_CLASS[r.kind]+' chip '+TAG_CLASS[r.kind]+'">'+r.label+'</span>'+
+    '<div class="pmain"><div class="pname">'+esc(r.p.name)+'</div><div class="pmeta">'+esc(r.p.service)+' · القسط '+fmtMoney(r.p.monthly)+' جنيه</div></div></div>'+
+    '<div class="rem-msg">'+esc(waMessage(r.p, r.kind))+'</div>'+
+    '<div class="rem-actions"><a class="btn btn-wa" href="'+waLink(r.p, r.kind)+'" target="_blank" rel="noopener">إرسال واتساب</a>'+
+    '<button class="btn btn-ghost" data-open="'+r.p.id+'">التفاصيل</button></div></div>';
+}
+function patientRowHtml(p){
+  const c = computed(p); const st = statusOf(p);
+  const sub = c.complete ? 'خلّص كل الأقساط' : (st==='paid' ? 'القسط الجاي 1 '+AR_MONTHS[c.nextDue.getMonth()] : 'كان معاده '+fmtDateShort(c.nextDue));
+  return '<button class="pcard" data-open="'+p.id+'"><span class="pavatar">'+esc(String(p.name||'؟').trim().charAt(0))+'</span>'+
+    '<span class="pmain"><span class="pname">'+esc(p.name)+'</span><span class="pmeta" style="display:block">'+esc(p.service)+' · متبقي '+fmtMoney(c.remaining)+' جنيه</span></span>'+
+    '<span class="pend"><span class="pamount">'+fmtMoney(p.monthly)+' ج/شهر</span><br><span class="chip '+STATUS_CLASS[st]+'">'+STATUS_TXT[st]+'</span><span class="pmeta" style="display:block;margin-top:4px">'+sub+'</span></span></button>';
+}
+const FILTERS = [ ['all','الكل'], ['due','لم يدفع'], ['late','متأخر'], ['paid','مدفوع'], ['complete','مكتمل'] ];
+function renderPills(){
+  $('pills').innerHTML = FILTERS.map(f=>'<button class="pill'+(activeFilter===f[0]?' on':'')+'" data-filter="'+f[0]+'">'+f[1]+'</button>').join('');
+}
+function renderPatients(){
+  renderPills();
+  let list = patients.slice();
+  if (activeFilter!=='all') list = list.filter(p=>statusOf(p)===activeFilter);
+  if (searchTerm){
+    const q = searchTerm.replace(/\D/g,'');
+    list = list.filter(p=> p.name.includes(searchTerm) || (q && String(p.phone).replace(/\D/g,'').includes(q)));
+  }
+  list.sort((a,b)=>{
+    const o = {late:0, due:1, paid:2, complete:3};
+    const d = o[statusOf(a)]-o[statusOf(b)];
+    if (d!==0) return d;
+    const ca=computed(a), cb=computed(b);
+    if (!ca.nextDue) return 1; if (!cb.nextDue) return -1;
+    return ca.nextDue - cb.nextDue;
+  });
+  $('patient-list').innerHTML = list.length ? list.map(patientRowHtml).join('') :
+    '<div class="empty"><div class="big">🦷</div>'+(patients.length?'مفيش نتايج للبحث ده.':'لسه مفيش مرضى.<br>دوس على + عشان تضيف أول مريض.')+'</div>';
+}
+function renderLate(){
+  const late = patients.filter(p=>statusOf(p)==='late');
+  $('late-count').textContent = late.length ? late.length+' مريض' : '';
+  $('late-list').innerHTML = late.length ? late.map(p=>{
+    const c = computed(p);
+    return '<div class="rem-card"><div class="rem-top"><span class="pavatar">'+esc(String(p.name||'؟').trim().charAt(0))+'</span>'+
+      '<div class="pmain"><div class="pname">'+esc(p.name)+'</div><div class="pmeta">متأخر من '+fmtDate(c.nextDue)+' · القسط '+fmtMoney(p.monthly)+' جنيه</div></div></div>'+
+      '<div class="rem-actions"><a class="btn btn-wa" href="'+waLink(p,'late3')+'" target="_blank" rel="noopener">إرسال واتساب</a>'+
+      '<button class="btn btn-ghost" data-open="'+p.id+'">التفاصيل</button></div></div>';
+  }).join('') : '<div class="empty"><div class="big">🎉</div>مفيش متأخرين، كل الأقساط في معادها.</div>';
+  const badge = $('late-badge');
+  badge.hidden = late.length===0; badge.textContent = late.length;
+}
+function renderBackupBanner(){
+  const last = getMeta().lastBackup;
+  const need = !last || diffDays(parseD(last.slice(0,10)), todayMid()) >= 1;
+  $('backup-banner').innerHTML = need ?
+    '<div class="banner"><span style="font-size:20px">💾</span><span class="txt">'+(last ? 'آخر نسخة احتياطية <b>'+fmtDate(parseD(last.slice(0,10)))+'</b>.' : '<b>لسه مفيش نسخة احتياطية.</b>')+' اعمل نسخة دلوقتي عشان الداتا متضيعش لو الموبايل حصله حاجة.</span><button class="btn btn-gold btn-sm" id="banner-backup">نسخ الآن</button></div>' : '';
+}
+function renderSettings(){
+  const last = getMeta().lastBackup;
+  $('last-backup-line').textContent = last ? 'آخر نسخة: '+fmtDate(parseD(last.slice(0,10))) : 'لسه مفيش نسخة احتياطية.';
+}
+function renderAll(){ renderHome(); renderPatients(); renderLate(); renderSettings(); }
+</script>
+<script>
+'use strict';
+/* ================= التنقل ================= */
+function switchView(v){
+  activeView = v;
+  ['home','patients','late','settings'].forEach(x=>{ $('view-'+x).hidden = x!==v; });
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+  $('fab-add').hidden = v!=='patients';
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+/* ================= المودالات ================= */
+function openModal(id){ $(id).hidden = false; }
+function closeModal(id){ $(id).hidden = true; }
+document.querySelectorAll('.modal-close').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.hidden=true; }));
+
+/* ================= توست ================= */
+function toast(msg){
+  const t = document.createElement('div'); t.className='toast'; t.textContent=msg;
+  $('toast-holder').appendChild(t);
+  setTimeout(()=>t.remove(), 2400);
+}
+
+/* ================= إضافة / تعديل مريض ================= */
+let editingId = null, monthlyTouched = false;
+function openForm(p){
+  editingId = p ? p.id : null;
+  monthlyTouched = !!p;
+  $('form-title').textContent = p ? 'تعديل بيانات المريض' : 'إضافة مريض';
+  $('f-name').value = p?p.name:''; $('f-phone').value = p?p.phone:'';
+  $('f-service').value = p?p.service:'تركيبات بورسلين';
+  $('f-total').value = p?p.total:''; $('f-down').value = p?p.down:'';
+  $('f-months').value = p?p.months:''; $('f-monthly').value = p?p.monthly:'';
+  $('f-date').value = p?p.treatmentDate:isoDate(todayMid());
+  $('f-notes').value = p?(p.notes||''):'';
+  openModal('modal-form');
+}
+function recalcMonthly(){
+  if (monthlyTouched) return;
+  const total=num($('f-total').value), down=num($('f-down').value), months=num($('f-months').value);
+  if (total>0 && months>0) $('f-monthly').value = Math.ceil((total-down)/months);
+}
+['f-total','f-down','f-months'].forEach(id=>$(id).addEventListener('input',recalcMonthly));
+$('f-monthly').addEventListener('input',()=>{ monthlyTouched = true; });
+$('fab-add').addEventListener('click',()=>openForm(null));
+$('patient-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('f-name').value.trim(), phone=$('f-phone').value.trim();
+  const total=num($('f-total').value), months=num($('f-months').value), monthly=num($('f-monthly').value);
+  if (!name){ toast('اكتب اسم المريض'); return; }
+  if (normPhone(phone).length<11){ toast('اكتب رقم تليفون صحيح'); return; }
+  if (!(total>0)){ toast('اكتب السعر الإجمالي'); return; }
+  if (!(months>=1)){ toast('اكتب عدد الشهور'); return; }
+  if (!(monthly>0)){ toast('اكتب القسط الشهري'); return; }
+  if (!$('f-date').value){ toast('اختار تاريخ التركيب'); return; }
+  const data = { name, phone, service:$('f-service').value, total, down:num($('f-down').value), months, monthly, treatmentDate:$('f-date').value, notes:$('f-notes').value.trim() };
+  if (editingId){
+    const p = patients.find(x=>x.id===editingId);
+    if (p){ Object.assign(p, data); toast('تم حفظ التعديلات'); }
+  } else {
+    patients.push(Object.assign({ id:'p'+Date.now()+Math.floor(Math.random()*999), payments:[], createdAt:new Date().toISOString() }, data));
+    toast('تمت إضافة المريض');
+  }
+  save(); closeModal('modal-form'); renderAll();
+});
+
+/* ================= تفاصيل المريض ================= */
+let detailId = null;
+function openDetail(id){
+  const p = patients.find(x=>x.id===id); if (!p) return;
+  detailId = id;
+  const c = computed(p); const st = statusOf(p);
+  const pct = num(p.months)>0 ? Math.round(100*c.paidCount/num(p.months)) : 0;
+  const kind = currentMsgKind(p);
+  let h = '<div class="modal-head"><span class="modal-title">ملف المريض</span><button class="modal-close" data-close="modal-detail">✕</button></div>';
+  h += '<div class="detail-hero"><span class="pavatar">'+esc(p.name.trim().charAt(0))+'</span><h3>'+esc(p.name)+'</h3><div class="svc">'+esc(p.service)+' · '+esc(p.phone)+'</div><span class="chip '+STATUS_CLASS[st]+'" style="margin-top:8px">'+STATUS_TXT[st]+'</span></div>';
+  h += '<div class="kv"><span class="k">السعر الإجمالي</span><span class="v">'+fmtMoney(p.total)+' جنيه</span></div>';
+  h += '<div class="kv"><span class="k">المقدم</span><span class="v">'+fmtMoney(p.down)+' جنيه</span></div>';
+  h += '<div class="kv"><span class="k">القسط الشهري</span><span class="v">'+fmtMoney(p.monthly)+' جنيه × '+num(p.months)+' شهر</span></div>';
+  h += '<div class="kv"><span class="k">تاريخ التركيب</span><span class="v">'+fmtDate(parseD(p.treatmentDate))+'</span></div>';
+  if (!c.complete){
+    h += '<div class="kv"><span class="k">القسط الجاي</span><span class="v">'+fmtDate(c.nextDue)+'</span></div>';
+    h += '<div class="kv"><span class="k">الشهور المتبقية</span><span class="v">'+c.remainingMonths+' من '+num(p.months)+'</span></div>';
+  }
+  h += '<div class="kv"><span class="k">المتبقي عليه</span><span class="v" style="color:var(--gold)">'+fmtMoney(c.remaining)+' جنيه</span></div>';
+  h += '<div class="progress"><i style="width:'+Math.min(100,pct)+'%"></i></div><div class="hint" style="text-align:center">دفع '+c.paidCount+' من '+num(p.months)+' قسط</div>';
+  if (p.notes) h += '<div class="rem-msg" style="margin-top:12px">ملاحظات: '+esc(p.notes)+'</div>';
+  if (c.paidCount){
+    h += '<div class="section-title">الأقساط المدفوعة</div>';
+    p.payments.forEach((pay,i)=>{
+      h += '<div class="pay-row"><span class="n">قسط '+(i+1)+' · '+fmtDateShort(dueDateFor(p,i))+'</span><span class="amt">'+fmtMoney(pay.amount)+' ج</span><span class="dt">'+fmtDate(parseD(pay.date))+'</span></div>';
+    });
+  }
+  h += '<div class="action-grid">';
+  if (!c.complete) h += '<button class="btn btn-gold" id="d-pay">تسجيل دفعة قسط</button>';
+  if (kind) h += '<a class="btn btn-wa" href="'+waLink(p,kind)+'" target="_blank" rel="noopener">واتساب</a>';
+  h += '<button class="btn btn-ghost" id="d-edit">تعديل</button>';
+  if (c.paidCount) h += '<button class="btn btn-ghost" id="d-undo">تراجع عن آخر دفعة</button>';
+  h += '<button class="btn btn-danger" id="d-delete">حذف المريض</button></div>';
+  $('detail-content').innerHTML = h;
+  openModal('modal-detail');
+  $('detail-content').querySelector('.modal-close').addEventListener('click',()=>closeModal('modal-detail'));
+  const bp = $('d-pay'); if (bp) bp.addEventListener('click',()=>openPay(id));
+  $('d-edit').addEventListener('click',()=>{ closeModal('modal-detail'); openForm(p); });
+  $('d-delete').addEventListener('click',()=>{
+    if (confirm('حذف المريض "'+p.name+'" وكل دفعاته؟')){ patients = patients.filter(x=>x.id!==id); save(); closeModal('modal-detail'); renderAll(); toast('تم حذف المريض'); }
+  });
+  const bu = $('d-undo'); if (bu) bu.addEventListener('click',()=>{
+    if (confirm('التراجع عن آخر دفعة مسجلة؟')){ p.payments.pop(); save(); renderAll(); openDetail(id); }
+  });
+}
+
+/* ================= تسجيل دفعة ================= */
+let payId = null;
+function openPay(id){
+  const p = patients.find(x=>x.id===id); if (!p) return;
+  payId = id;
+  const c = computed(p);
+  $('pay-info').innerHTML = 'المريض: <b style="color:var(--text)">'+esc(p.name)+'</b> · قسط رقم '+(c.paidCount+1)+' (معاده '+fmtDateShort(c.nextDue)+')<br>المتبقي بعد الدفعة دي: <b style="color:var(--gold)">'+fmtMoney(Math.max(0,c.remaining-num(p.monthly)))+' جنيه</b>';
+  $('pay-amount').value = num(p.monthly);
+  $('pay-date').value = isoDate(todayMid());
+  openModal('modal-pay');
+}
+$('pay-save').addEventListener('click',()=>{
+  const p = patients.find(x=>x.id===payId); if (!p) return;
+  const amount = num($('pay-amount').value);
+  if (!(amount>0)){ toast('اكتب المبلغ'); return; }
+  if (!$('pay-date').value){ toast('اختار التاريخ'); return; }
+  p.payments.push({ amount, date:$('pay-date').value });
+  save(); closeModal('modal-pay');
+  const c = computed(p);
+  toast(c.complete ? 'تمام، المريض خلّص كل الأقساط 🎉' : 'تم تسجيل الدفعة');
+  renderAll();
+  if (!$('modal-detail').hidden) openDetail(payId);
+});
+
+/* ================= النسخ الاحتياطي ================= */
+function doBackup(auto){
+  const payload = { app:'cd-installments', version:1, exportedAt:new Date().toISOString(), patients };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نسخة-أقساط-كلس-دنت-'+isoDate(todayMid())+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  const m = getMeta(); m.lastBackup = new Date().toISOString(); setMeta(m);
+  renderBackupBanner(); renderSettings();
+  if (!auto) toast('نزلت النسخة الاحتياطية في التنزيلات');
+}
+function needsBackup(){
+  const last = getMeta().lastBackup;
+  return !last || diffDays(parseD(last.slice(0,10)), todayMid()) >= 1;
+}
+function tryAutoBackup(){ if (needsBackup() && patients.length) doBackup(true); }
+$('btn-backup').addEventListener('click',()=>doBackup(false));
+$('backup-banner').addEventListener('click',e=>{ if (e.target.id==='banner-backup') doBackup(false); });
+$('btn-restore').addEventListener('click',()=>$('restore-file').click());
+$('restore-file').addEventListener('change',e=>{
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try {
+      const data = JSON.parse(rd.result);
+      if (!data || !Array.isArray(data.patients)) throw 0;
+      data.patients.forEach(p=>{ if (!p.id) p.id='p'+Date.now()+Math.floor(Math.random()*999); if (!Array.isArray(p.payments)) p.payments=[]; });
+      if (!confirm('هيتم استبدال كل البيانات الحالية بالنسخة دي ('+data.patients.length+' مريض). متأكد؟')) return;
+      patients = data.patients; save(); renderAll();
+      toast('تم استرجاع النسخة بنجاح');
+    } catch(err){ toast('الملف ده مش نسخة صحيحة'); }
+    e.target.value = '';
+  };
+  rd.readAsText(f);
+});
+
+/* ================= بحث وفلاتر وفتح الملفات ================= */
+$('search').addEventListener('input',e=>{ searchTerm = e.target.value.trim(); renderPatients(); });
+document.addEventListener('click',e=>{
+  const f = e.target.closest('[data-filter]'); if (f){ activeFilter = f.dataset.filter; renderPatients(); return; }
+  const o = e.target.closest('[data-open]'); if (o){ openDetail(o.dataset.open); }
+});
+
+/* ================= تشغيل ================= */
+renderAll();
+window.addEventListener('pointerdown', function once(){ window.removeEventListener('pointerdown', once); tryAutoBackup(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
